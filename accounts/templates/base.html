@@ -78,6 +78,20 @@
             font-size: 1.1rem;
         }
 
+        .brand-img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .brand span {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--forest);
+            letter-spacing: -0.5px;
+        }
+
         .nav-links {
             display: flex;
             align-items: center;
@@ -431,7 +445,8 @@
     <nav class="navbar">
         <div class="container">
             <a href="{% url 'home' %}" class="brand">
-                <span class="mark">B</span>Balhastore
+                <img src="{% static 'images/balhastore-icon-192px.png' %}" alt="Balhastore logo" class="brand-img">
+                <span>Balhastore</span>
             </a>
             <ul class="nav-links">
                 <li><a href="{% url 'home' %}">Home</a></li>

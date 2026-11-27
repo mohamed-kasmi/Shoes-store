@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Sign In | Balhastore{% endblock %}
 
@@ -6,10 +7,10 @@
 <div class="auth-wrap">
     <div class="auth-card">
         <div class="auth-header">
-            <a href="{% url 'home' %}" class="logo">
-                <span style="background:var(--amber);color:var(--forest);width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;margin-right:8px;">B</span>Balhastore
+            <a href="{% url 'home' %}" class="logo" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:1rem;">
+                <img src="{% static 'images/balhastore-logo-transparent-600px.png' %}" alt="Balhastore logo" style="width:200px;height:auto;object-fit:contain;">
             </a>
-            <h1>Welcome back</h1>
+            <h1 style="font-size:1.35rem;">Welcome back</h1>
             <p>Sign in to your account to continue shopping.</p>
         </div>
 
