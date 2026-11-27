@@ -1,0 +1,490 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Balhastore | Premium Shoes{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --forest:    #0B2B26;
+            --amber:     #F4A261;
+            --clay:      #E6B9A6;
+            --off-white: #F7F5F0;
+            --charcoal:  #1E1E1E;
+            --soft-gray: #EAE7E0;
+            --cream:     #F3EFE8;
+            --mid-gray:  #6F6F6F;
+            --pure-white:#FFFFFF;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--off-white);
+            color: var(--charcoal);
+            line-height: 1.6;
+            font-size: 16px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---------- Navbar ---------- */
+        .navbar {
+            background: var(--pure-white);
+            border-bottom: 1px solid var(--soft-gray);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--forest);
+            text-decoration: none;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand .mark {
+            width: 32px;
+            height: 32px;
+            background: var(--forest);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--pure-white);
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--charcoal);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: var(--forest); }
+
+        .btn-amber {
+            background: var(--amber);
+            color: var(--forest);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-amber:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(244, 162, 97, 0.35);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--charcoal);
+            border: 1px solid var(--soft-gray);
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--forest);
+            color: var(--forest);
+        }
+
+        .menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; color: var(--charcoal); cursor: pointer; }
+
+        /* ---------- Messages ---------- */
+        .messages {
+            max-width: 1200px;
+            margin: 1.5rem auto 0;
+            padding: 0 2rem;
+            width: 100%;
+        }
+
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert-success { background: #e7f4ea; color: #1b5e20; border: 1px solid #a5d6a7; }
+        .alert-error { background: #fdecea; color: #b3261e; border: 1px solid #ef9a9a; }
+        .alert-info { background: #e8f0fe; color: #1a4e8c; border: 1px solid #bbdefb; }
+
+        /* ---------- Auth Layout ---------- */
+        .auth-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            min-height: calc(100vh - 80px);
+        }
+
+        .auth-card {
+            background: var(--pure-white);
+            border: 1px solid var(--soft-gray);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 24px 48px rgba(11, 43, 38, 0.08);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-header .logo {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--forest);
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .auth-header h1 {
+            font-size: 1.5rem;
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .auth-header p {
+            color: var(--mid-gray);
+            font-size: 0.95rem;
+        }
+
+        .form-group { margin-bottom: 1.25rem; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--charcoal);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--soft-gray);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: var(--pure-white);
+            color: var(--charcoal);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--forest);
+            box-shadow: 0 0 0 3px rgba(11, 43, 38, 0.1);
+        }
+
+        .form-group input::placeholder { color: var(--mid-gray); }
+
+        .btn-submit {
+            width: 100%;
+            background: var(--forest);
+            color: var(--pure-white);
+            border: none;
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-submit:hover { background: #08201c; }
+
+        .btn-submit:active { transform: scale(0.98); }
+
+        .auth-footer {
+            margin-top: 1.75rem;
+            text-align: center;
+            font-size: 0.95rem;
+            color: var(--mid-gray);
+        }
+
+        .auth-footer a {
+            color: var(--forest);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-footer a:hover { text-decoration: underline; }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            color: var(--mid-gray);
+            font-size: 0.85rem;
+        }
+
+        .divider::before, .divider::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px solid var(--soft-gray);
+        }
+
+        /* ---------- Home / Landing ---------- */
+        .hero {
+            padding: 5rem 2rem 4rem;
+            text-align: center;
+            background: linear-gradient(180deg, var(--off-white) 0%, var(--cream) 100%);
+        }
+
+        .hero .badge {
+            display: inline-block;
+            background: rgba(244, 162, 97, 0.15);
+            color: var(--forest);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        .hero h1 .accent { color: var(--forest); }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--mid-gray);
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .categories {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .categories h2 {
+            font-size: 1.75rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .category-card {
+            background: var(--pure-white);
+            border: 1px solid var(--soft-gray);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            text-decoration: none;
+            color: var(--charcoal);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--forest);
+            box-shadow: 0 20px 40px rgba(11, 43, 38, 0.08);
+        }
+
+        .category-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--cream);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+        }
+
+        .category-card h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+        .category-card p { font-size: 0.9rem; color: var(--mid-gray); }
+
+        /* ---------- Footer ---------- */
+        footer {
+            background: var(--forest);
+            color: var(--pure-white);
+            padding: 3rem 2rem 2rem;
+            margin-top: auto;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-brand { font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem; display: block; }
+
+        .footer-links { list-style: none; }
+
+        .footer-links li { margin-bottom: 0.75rem; }
+
+        .footer-links a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.95rem; transition: color 0.2s; }
+
+        .footer-links a:hover { color: var(--amber); }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 2rem auto 0;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            text-align: center;
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 640px) {
+            .nav-links { display: none; }
+            .menu-toggle { display: block; }
+            .auth-card { padding: 2rem 1.5rem; }
+            .hero { padding: 3rem 1rem 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="{% url 'home' %}" class="brand">
+                <span class="mark">B</span>Balhastore
+            </a>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'logout_page' %}">Sign out</a></li>
+                {% else %}
+                    <li><a href="{% url 'login_page' %}">Sign in</a></li>
+                    <li><a href="{% url 'register_page' %}" class="btn-amber">Create account</a></li>
+                {% endif %}
+            </ul>
+            <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+        </div>
+    </nav>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer>
+        <div class="footer-grid">
+            <span class="footer-brand">Balhastore</span>
+            <ul class="footer-links">
+                <li><a href="#">Shop All</a></li>
+                <li><a href="#">Sneakers</a></li>
+                <li><a href="#">Loafers</a></li>
+                <li><a href="#">Boots</a></li>
+            </ul>
+            <ul class="footer-links">
+                <li><a href="#">About</a></li>
+                <li><a href="#">Contact</a></li>
+                <li><a href="#">Privacy</a></li>
+                <li><a href="#">Terms</a></li>
+            </ul>
+            <ul class="footer-links">
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'logout_page' %}">Sign out</a></li>
+                {% else %}
+                    <li><a href="{% url 'login_page' %}">Sign in</a></li>
+                    <li><a href="{% url 'register_page' %}">Create account</a></li>
+                {% endif %}
+            </ul>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 Balhastore. Premium footwear for every step.
+        </div>
+    </footer>
+</body>
+</html>

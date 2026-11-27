@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In | Balhastore{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <a href="{% url 'home' %}" class="logo">
+                <span style="background:var(--amber);color:var(--forest);width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;margin-right:8px;">B</span>Balhastore
+            </a>
+            <h1>Welcome back</h1>
+            <p>Sign in to your account to continue shopping.</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="email">Email address</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn-submit">Sign in</button>
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account? <a href="{% url 'register_page' %}">Create one</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

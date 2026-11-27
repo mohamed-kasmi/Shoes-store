@@ -1,0 +1,6 @@
+Hi {{ user.first_name|default:"there" }},
+
+Confirm your email address by opening this link:
+{{ link }}
+
+The link expires in {{ hours }} hours. If you didn't create an account, ignore this email.
