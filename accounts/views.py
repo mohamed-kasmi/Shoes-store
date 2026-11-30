@@ -162,6 +162,9 @@ def login_page(request):
                 )
                 return render(request, "accounts/login.html")
             auth_login(request, user)
+            # HR users / superusers go straight to the admin panel
+            if user.is_superuser or user.groups.filter(name="HR").exists():
+                return redirect("admin_panel:dashboard")
             return redirect("home")
         messages.error(request, "Invalid email or password.")
 

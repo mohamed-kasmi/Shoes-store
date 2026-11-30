@@ -1,0 +1,73 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+
+{% block title %}{% if object %}Edit Profile{% else %}Create Admin Profile{% endif %} | Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if object %}Edit Admin Profile{% else %}Create Admin Profile{% endif %}</h1>
+    <p>{% if object %}Update profile details{% else %}Add a new admin or HR user{% endif %}</p>
+</div>
+
+<div class="table-card p-4" style="max-width:720px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">First Name</label>
+                {{ form.first_name }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Last Name</label>
+                {{ form.last_name }}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Role</label>
+                {{ form.role }}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Password</label>
+                {{ form.password }}
+                {% if form.password.errors %}<div class="text-danger small">{{ form.password.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Confirm Password</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors }}</div>{% endif %}
+            </div>
+        </div>
+
+        <div class="row g-3 mt-2">
+            <div class="col-md-6">
+                <div class="form-check">
+                    {{ form.is_active }}
+                    <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">Active</label>
+                    <div class="form-text">Inactive profiles cannot log in.</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-check">
+                    {{ form.is_staff }}
+                    <label class="form-check-label fw-semibold" for="{{ form.is_staff.id_for_label }}">Staff (Django admin access)</label>
+                </div>
+            </div>
+        </div>
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger mt-3">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary" style="background:var(--forest);border:none;">
+                <i class="bi bi-check-lg"></i> {% if object %}Update Profile{% else %}Create Profile{% endif %}
+            </button>
+            <a href="{% url 'admin_panel:admin_profile_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

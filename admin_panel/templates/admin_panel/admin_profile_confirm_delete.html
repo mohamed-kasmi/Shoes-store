@@ -1,0 +1,23 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+
+{% block title %}Delete Profile | Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Delete Admin Profile</h1>
+    <p>Confirm deletion</p>
+</div>
+
+<div class="table-card p-4" style="max-width:560px;">
+    <p>Are you sure you want to delete <strong>{{ object.email }}</strong>?</p>
+    <p class="text-muted small">This action cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Yes, delete</button>
+            <a href="{% url 'admin_panel:admin_profile_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

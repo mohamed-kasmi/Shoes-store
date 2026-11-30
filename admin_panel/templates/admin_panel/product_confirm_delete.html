@@ -1,0 +1,23 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+
+{% block title %}Delete Product | Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Delete Product</h1>
+    <p>Confirm deletion</p>
+</div>
+
+<div class="table-card p-4" style="max-width:560px;">
+    <p>Are you sure you want to delete <strong>{{ object.name }}</strong>?</p>
+    <p class="text-muted small">This action cannot be undone. All associated images will also be removed.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Yes, delete</button>
+            <a href="{% url 'admin_panel:product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

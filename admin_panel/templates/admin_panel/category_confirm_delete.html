@@ -1,0 +1,23 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+
+{% block title %}Delete Category | Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Delete Category</h1>
+    <p>Confirm deletion</p>
+</div>
+
+<div class="table-card p-4" style="max-width:560px;">
+    <p>Are you sure you want to delete <strong>{{ object.name }}</strong>?</p>
+    <p class="text-muted small">Products in this category will be set to "uncategorized".</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Yes, delete</button>
+            <a href="{% url 'admin_panel:category_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

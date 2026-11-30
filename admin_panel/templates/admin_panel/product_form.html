@@ -1,0 +1,130 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+
+{% block title %}{% if object %}Edit Product{% else %}Add Product{% endif %} | Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if object %}Edit Product{% else %}Add New Product{% endif %}</h1>
+    <p>{% if object %}Update product details{% else %}Create a new shoe product{% endif %}</p>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+        <!-- Main product fields -->
+        <div class="col-lg-8">
+            <div class="table-card p-4">
+                <h5 style="color:var(--forest);font-weight:700;" class="mb-3">Product Details</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Name</label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Description</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<div class="text-danger small">{{ form.description.errors }}</div>{% endif %}
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Category</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}<div class="text-danger small">{{ form.category.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Price ($)</label>
+                        {{ form.price }}
+                        {% if form.price.errors %}<div class="text-danger small">{{ form.price.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Stock Quantity</label>
+                        {{ form.stock_quantity }}
+                        {% if form.stock_quantity.errors %}<div class="text-danger small">{{ form.stock_quantity.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Sizes</label>
+                        {{ form.sizes }}
+                        <div class="form-text">Comma-separated, e.g. 38,39,40,41</div>
+                        {% if form.sizes.errors %}<div class="text-danger small">{{ form.sizes.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Colors</label>
+                        {{ form.colors }}
+                        <div class="form-text">Comma-separated, e.g. Black,White,Brown</div>
+                        {% if form.colors.errors %}<div class="text-danger small">{{ form.colors.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <div class="form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">Active (visible to customers)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image upload -->
+        <div class="col-lg-4">
+            <div class="table-card p-4">
+                <h5 style="color:var(--forest);font-weight:700;" class="mb-3">Images</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Main Image</label>
+                    {{ form.main_image }}
+                    {% if form.main_image.errors %}<div class="text-danger small">{{ form.main_image.errors }}</div>{% endif %}
+                    {% if object.main_image %}
+                        <div class="mt-2">
+                            <img src="{{ object.main_image.url }}" alt="Current main image" style="max-width:100%;border-radius:8px;border:1px solid var(--soft-gray);">
+                        </div>
+                    {% endif %}
+                </div>
+
+                <hr>
+                <h6 class="fw-bold mb-2">Additional Images</h6>
+                {{ image_formset.management_form }}
+                <div id="image-formset">
+                    {% for img_form in image_formset %}
+                        <div class="image-form-row mb-3 p-2 border rounded" style="background:var(--cream);">
+                            {% for field in img_form.visible_fields %}
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                                </div>
+                            {% endfor %}
+                            {% if img_form.instance.pk %}
+                                <div class="form-check">
+                                    {{ img_form.DELETE }}
+                                    <label class="form-check-label small text-danger">Delete this image</label>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="form-text">Upload multiple product photos (JPEG/PNG, max 5MB each).</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form errors -->
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger mt-3">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <!-- Actions -->
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary" style="background:var(--forest);border:none;">
+            <i class="bi bi-check-lg"></i> {% if object %}Update Product{% else %}Create Product{% endif %}
+        </button>
+        <a href="{% url 'admin_panel:product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}

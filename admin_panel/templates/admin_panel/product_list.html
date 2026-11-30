@@ -1,0 +1,143 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+
+{% block title %}Products | Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <h1>Products</h1>
+        <p>Manage your shoe products</p>
+    </div>
+    <a href="{% url 'admin_panel:product_create' %}" class="btn btn-primary" style="background:var(--forest);border:none;">
+        <i class="bi bi-plus-lg"></i> Add Product
+    </a>
+</div>
+
+<!-- Search & filter -->
+<form method="get" class="mb-3 d-flex gap-2 flex-wrap">
+    <input type="text" name="q" value="{{ current_q }}" class="form-control" style="max-width:260px;" placeholder="Search by name...">
+    <select name="category" class="form-select" style="max-width:200px;">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if current_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-search"></i> Filter</button>
+    <a href="{% url 'admin_panel:product_list' %}" class="btn btn-outline-secondary">Reset</a>
+</form>
+
+<!-- Product table -->
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>
+                        {% if product.main_image %}
+                            <img src="{{ product.main_image.url }}" alt="{{ product.name }}" class="product-thumb">
+                        {% else %}
+                            <div class="product-thumb d-flex align-items-center justify-content-center bg-light text-muted">
+                                <i class="bi bi-image"></i>
+                            </div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_panel:product_detail' product.pk %}" style="color:var(--forest);font-weight:600;text-decoration:none;">
+                            {{ product.name }}
+                        </a>
+                    </td>
+                    <td>{{ product.category.name|default:"—" }}</td>
+                    <td>${{ product.price }}</td>
+                    <td>
+                        {% if product.stock_quantity == 0 %}
+                            <span class="badge bg-danger">Out of stock</span>
+                        {% elif product.stock_quantity < 5 %}
+                            <span class="badge bg-warning text-dark">{{ product.stock_quantity }}</span>
+                        {% else %}
+                            {{ product.stock_quantity }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if product.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'admin_panel:product_update' product.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ product.pk }}">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+
+                        <!-- Delete confirmation modal -->
+                        <div class="modal fade" id="deleteModal{{ product.pk }}" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Confirm Delete</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        Are you sure you want to delete <strong>{{ product.name }}</strong>? This action cannot be undone.
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <form method="post" action="{% url 'admin_panel:product_delete' product.pk %}" style="display:inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger">Delete</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">
+                        <i class="bi bi-inbox" style="font-size:2rem;"></i>
+                        <p class="mt-2 mb-0">No products found.</p>
+                        <a href="{% url 'admin_panel:product_create' %}" class="btn btn-sm btn-primary mt-2" style="background:var(--forest);border:none;">Add your first product</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if current_q %}&q={{ current_q }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}">Previous</a></li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                <a class="page-link" href="?page={{ num }}{% if current_q %}&q={{ current_q }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}">{{ num }}</a>
+            </li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if current_q %}&q={{ current_q }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

@@ -9,7 +9,16 @@
     <p>Curated sneakers, dress loafers, and weatherproof boots crafted for the modern wardrobe.</p>
     <div class="hero-actions">
         {% if user.is_authenticated %}
-            <a href="#" class="btn-amber">Shop Collection</a>
+            {% if user.is_superuser %}
+                <a href="{% url 'admin_panel:dashboard' %}" class="btn-amber">Go to Admin Panel</a>
+            {% else %}
+                {% for group in user.groups.all %}
+                    {% if group.name == "HR" %}
+                        <a href="{% url 'admin_panel:dashboard' %}" class="btn-amber">Go to Admin Panel</a>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            <a href="#" class="btn-outline">Shop Collection</a>
         {% else %}
             <a href="{% url 'register_page' %}" class="btn-amber">Create Account</a>
             <a href="{% url 'login_page' %}" class="btn-outline">Sign In</a>

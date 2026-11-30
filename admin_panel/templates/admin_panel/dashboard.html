@@ -1,0 +1,183 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+
+{% block title %}Dashboard | Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Sales statistics and overview</p>
+</div>
+
+<!-- Period tabs -->
+<div class="period-tabs mb-4">
+    <div class="btn-group" role="group">
+        <a href="?period=day" class="btn btn-outline-secondary {% if period == 'day' %}active{% endif %}">Day</a>
+        <a href="?period=week" class="btn btn-outline-secondary {% if period == 'week' %}active{% endif %}">Week</a>
+        <a href="?period=month" class="btn btn-outline-secondary {% if period == 'month' %}active{% endif %}">Month</a>
+        <a href="?period=year" class="btn btn-outline-secondary {% if period == 'year' %}active{% endif %}">Year</a>
+    </div>
+    <span class="ms-3 text-muted small">
+        {{ start|date:"M d, Y H:i" }} — {{ end|date:"M d, Y H:i" }}
+    </span>
+</div>
+
+<!-- Stat cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(11,43,38,0.1);color:var(--forest);">
+                <i class="bi bi-currency-dollar"></i>
+            </div>
+            <div class="stat-value">${{ total_revenue }}</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(244,162,97,0.15);color:var(--amber);">
+                <i class="bi bi-receipt"></i>
+            </div>
+            <div class="stat-value">{{ num_orders }}</div>
+            <div class="stat-label">Number of Orders</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(230,185,166,0.2);color:#c08a6e;">
+                <i class="bi bi-shoe-prints"></i>
+            </div>
+            <div class="stat-value">{{ num_items }}</div>
+            <div class="stat-label">Shoes Sold</div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="table-card p-3">
+            <h5 class="mb-3" style="color:var(--forest);font-weight:700;">Sales Over Time</h5>
+            <canvas id="salesChart" height="80"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Best selling + Sales by category -->
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="table-card">
+            <div class="p-3 border-bottom">
+                <h5 class="mb-0" style="color:var(--forest);font-weight:700;">Best-Selling Products (Top 5)</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th class="text-end">Qty Sold</th>
+                            <th class="text-end">Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in best_selling %}
+                        <tr>
+                            <td>{{ item.product__name }}</td>
+                            <td class="text-end">{{ item.qty_sold }}</td>
+                            <td class="text-end">${{ item.revenue }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-4">No sales data yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="table-card">
+            <div class="p-3 border-bottom">
+                <h5 class="mb-0" style="color:var(--forest);font-weight:700;">Sales by Category</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th class="text-end">Qty Sold</th>
+                            <th class="text-end">Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in sales_by_category %}
+                        <tr>
+                            <td>{{ item.product__category__name|default:"Uncategorized" }}</td>
+                            <td class="text-end">{{ item.qty_sold }}</td>
+                            <td class="text-end">${{ item.revenue }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-4">No sales data yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const labels = {{ chart_labels|safe }};
+    const revenueData = {{ chart_revenue|safe }};
+    const ordersData = {{ chart_orders|safe }};
+
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Revenue ($)',
+                    data: revenueData,
+                    borderColor: '#0B2B26',
+                    backgroundColor: 'rgba(11,43,38,0.1)',
+                    tension: 0.3,
+                    fill: true,
+                    yAxisID: 'y',
+                },
+                {
+                    label: 'Orders',
+                    data: ordersData,
+                    borderColor: '#F4A261',
+                    backgroundColor: 'rgba(244,162,97,0.1)',
+                    tension: 0.3,
+                    fill: false,
+                    yAxisID: 'y1',
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top' },
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    position: 'left',
+                    title: { display: true, text: 'Revenue ($)' },
+                },
+                y1: {
+                    type: 'linear',
+                    position: 'right',
+                    title: { display: true, text: 'Orders' },
+                    grid: { drawOnChartArea: false },
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
         :root {
             --forest:    #0B2B26;
@@ -451,6 +452,15 @@
             <ul class="nav-links">
                 <li><a href="{% url 'home' %}">Home</a></li>
                 {% if user.is_authenticated %}
+                    {% if user.is_superuser %}
+                        <li><a href="{% url 'admin_panel:dashboard' %}"><i class="bi bi-speedometer2" style="margin-right:4px;"></i>Admin Panel</a></li>
+                    {% else %}
+                        {% for group in user.groups.all %}
+                            {% if group.name == "HR" %}
+                                <li><a href="{% url 'admin_panel:dashboard' %}"><i class="bi bi-speedometer2" style="margin-right:4px;"></i>Admin Panel</a></li>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
                     <li><a href="{% url 'logout_page' %}">Sign out</a></li>
                 {% else %}
                     <li><a href="{% url 'login_page' %}">Sign in</a></li>
@@ -490,6 +500,15 @@
             </ul>
             <ul class="footer-links">
                 {% if user.is_authenticated %}
+                    {% if user.is_superuser %}
+                        <li><a href="{% url 'admin_panel:dashboard' %}">Admin Panel</a></li>
+                    {% else %}
+                        {% for group in user.groups.all %}
+                            {% if group.name == "HR" %}
+                                <li><a href="{% url 'admin_panel:dashboard' %}">Admin Panel</a></li>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
                     <li><a href="{% url 'logout_page' %}">Sign out</a></li>
                 {% else %}
                     <li><a href="{% url 'login_page' %}">Sign in</a></li>
