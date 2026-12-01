@@ -26,7 +26,8 @@ SECRET_KEY = 'django-insecure-(=ff41i$6^6*4)180!xrcvqccu2(j4slgg$@v8yi&yc^9(%rak
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["mohamedsalahkasmi.pythonanywhere.com"]
+CSRF_TRUSTED_ORIGINS = ["https://mohamedsalahkasmi.pythonanywhere.com"]
 
 # Custom user model
 AUTH_USER_MODEL = 'accounts.User'
