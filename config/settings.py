@@ -24,10 +24,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-(=ff41i$6^6*4)180!xrcvqccu2(j4slgg$@v8yi&yc^9(%rak'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
-ALLOWED_HOSTS = ["mohamedsalahkasmi.pythonanywhere.com"]
-CSRF_TRUSTED_ORIGINS = ["https://mohamedsalahkasmi.pythonanywhere.com"]
+ALLOWED_HOSTS = []
 
 # Custom user model
 AUTH_USER_MODEL = 'accounts.User'
