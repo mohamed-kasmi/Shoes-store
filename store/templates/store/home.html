@@ -1,0 +1,200 @@
+{% extends "store/base.html" %}
+{% load static store_extras %}
+
+{% block title %}Balhastore | Premium Footwear for Every Step{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="badge-soft mb-3 d-inline-block">New season · 2026</span>
+                <h1>Step into <span class="accent">comfort</span>.<br>Walk with confidence.</h1>
+                <p class="mt-3">Discover premium sneakers, boots, loafers and sandals — crafted for everyday comfort and built to last.</p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="{% url 'store:product_list' %}" class="btn btn-forest btn-lg px-4">
+                        Shop the collection <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    <a href="#categories" class="btn btn-outline-dark btn-lg px-4">Browse categories</a>
+                </div>
+                <div class="d-flex flex-wrap gap-4 mt-5 hero-stats">
+                    <div><strong>12k+</strong><span>Happy customers</span></div>
+                    <div><strong>150+</strong><span>Shoe styles</span></div>
+                    <div><strong>4.9/5</strong><span>Average rating</span></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    {% with hero=new_arrivals.0 %}
+                        {% if hero %}
+                            {% with first=hero.images.all|first %}
+                                {% if hero.main_image %}
+                                    <img src="{{ hero.main_image.url }}" alt="{{ hero.name }}" class="hero-img">
+                                {% elif first %}
+                                    <img src="{{ first.image.url }}" alt="{{ hero.name }}" class="hero-img">
+                                {% else %}
+                                    <div class="hero-img hero-img-empty"><i class="bi bi-image"></i></div>
+                                {% endif %}
+                            {% endwith %}
+                            <div class="hero-float hero-float-top">
+                                <i class="bi bi-star-fill"></i>
+                                <div><strong>4.9</strong><span>2,400+ reviews</span></div>
+                            </div>
+                            <div class="hero-float hero-float-bottom">
+                                <i class="bi bi-truck"></i>
+                                <div><strong>Free delivery</strong><span>On orders over $150</span></div>
+                            </div>
+                        {% else %}
+                            <div class="hero-img hero-img-empty"><i class="bi bi-image"></i></div>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Men / Women sections -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <h2 class="section-title mb-1">Shop your style</h2>
+        <p class="section-sub mb-4">Two collections, one place — find the pair that fits you.</p>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <a href="{% url 'store:men_section' %}" class="gender-card gender-card-men">
+                    {% if men_feature and men_feature.main_image %}
+                        <img src="{{ men_feature.main_image.url }}" alt="Men's shoes" class="gender-card-img">
+                    {% endif %}
+                    <div class="gender-card-body">
+                        <span class="badge-soft mb-2 d-inline-block">For him</span>
+                        <h3>Shop Men</h3>
+                        <p class="mb-3">Sneakers, boots and formal shoes built for every day.</p>
+                        <span class="btn btn-amber">Explore men's shoes <i class="bi bi-arrow-right ms-1"></i></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-6">
+                <a href="{% url 'store:women_section' %}" class="gender-card gender-card-women">
+                    {% if women_feature and women_feature.main_image %}
+                        <img src="{{ women_feature.main_image.url }}" alt="Women's shoes" class="gender-card-img">
+                    {% endif %}
+                    <div class="gender-card-body">
+                        <span class="badge-soft mb-2 d-inline-block">For her</span>
+                        <h3>Shop Women</h3>
+                        <p class="mb-3">Effortless styles, from casual sneakers to elegant heels.</p>
+                        <span class="btn btn-amber">Explore women's shoes <i class="bi bi-arrow-right ms-1"></i></span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="py-5" id="categories">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="section-title mb-1">Shop by category</h2>
+                <p class="section-sub mb-0">Find the right pair for every occasion.</p>
+            </div>
+            <a href="{% url 'store:product_list' %}" class="btn btn-outline-dark d-none d-md-inline-flex">View all</a>
+        </div>
+        <div class="row g-3">
+            {% for cat in categories %}
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a href="{% url 'store:category_detail' cat.pk %}" class="category-card">
+                        {% if cat.sample_image %}
+                            <img src="{{ cat.sample_image }}" alt="{{ cat.name }}" class="category-img">
+                        {% else %}
+                            <div class="category-icon"><i class="{{ cat.icon }}"></i></div>
+                        {% endif %}
+                        <h6 class="mb-1">{{ cat.name }}</h6>
+                        <small class="text-muted">{{ cat.product_count }} item{{ cat.product_count|pluralize }}</small>
+                    </a>
+                </div>
+            {% empty %}
+                <div class="col-12"><p class="text-muted">No categories yet.</p></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- New arrivals -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="section-title mb-1">New arrivals</h2>
+                <p class="section-sub mb-0">Fresh drops, just in.</p>
+            </div>
+            <a href="{% url 'store:product_list' %}?sort=newest" class="btn btn-outline-dark">View all</a>
+        </div>
+        <div class="row g-4">
+            {% for product in new_arrivals %}
+                {% include "store/partials/product_card.html" %}
+            {% empty %}
+                <div class="col-12"><p class="text-muted">No products yet. Run the seed command to add sample data.</p></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Best sellers -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="section-title mb-1">Best sellers</h2>
+                <p class="section-sub mb-0">Loved by our customers.</p>
+            </div>
+            <a href="{% url 'store:product_list' %}?sort=price_asc" class="btn btn-outline-dark">Shop all</a>
+        </div>
+        <div class="row g-4">
+            {% for product in best_sellers %}
+                {% include "store/partials/product_card.html" %}
+            {% empty %}
+                <div class="col-12"><p class="text-muted">No products yet.</p></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Perks -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-6 col-lg-3">
+                <div class="perk"><i class="bi bi-truck"></i><h6>Free delivery</h6><p>On all orders over $150.</p></div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="perk"><i class="bi bi-arrow-counterclockwise"></i><h6>Easy returns</h6><p>30-day free returns.</p></div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="perk"><i class="bi bi-shield-check"></i><h6>Secure payment</h6><p>Visa card or cash on delivery.</p></div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="perk"><i class="bi bi-headset"></i><h6>Support 7/7</h6><p>We're here to help.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="py-5">
+    <div class="container">
+        <div class="cta-banner">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <h2 class="mb-2">Find your perfect pair today.</h2>
+                    <p class="mb-0">Premium quality, unbeatable comfort and styles for every season.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{% url 'store:product_list' %}" class="btn btn-amber btn-lg px-4">Start shopping</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

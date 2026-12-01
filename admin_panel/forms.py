@@ -8,9 +8,10 @@ from .models import Category, Product, ProductImage
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
-        fields = ["name", "description"]
+        fields = ["name", "slug", "description"]
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Category name"}),
+            "slug": forms.TextInput(attrs={"class": "form-control", "placeholder": "sneakers"}),
             "description": forms.Textarea(attrs={"class": "form-control", "rows": 3, "placeholder": "Description (optional)"}),
         }
 
@@ -18,11 +19,12 @@ class CategoryForm(forms.ModelForm):
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
-        fields = ["name", "description", "category", "price", "stock_quantity", "sizes", "colors", "main_image", "is_active"]
+        fields = ["name", "description", "category", "gender", "price", "stock_quantity", "sizes", "colors", "main_image", "is_active"]
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Product name"}),
             "description": forms.Textarea(attrs={"class": "form-control", "rows": 4, "placeholder": "Description"}),
             "category": forms.Select(attrs={"class": "form-select"}),
+            "gender": forms.Select(attrs={"class": "form-select"}),
             "price": forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "min": "0.01"}),
             "stock_quantity": forms.NumberInput(attrs={"class": "form-control", "min": "0"}),
             "sizes": forms.TextInput(attrs={"class": "form-control", "placeholder": "38,39,40,41"}),

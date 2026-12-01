@@ -1,0 +1,5 @@
+Django>=6.1,<6.2
+djangorestframework
+djangorestframework-simplejwt
+Pillow
+stripe>=17,<18

@@ -1,0 +1,228 @@
+{% extends "store/base.html" %}
+{% load static store_extras %}
+
+{% block title %}
+{% if current_section == "men" %}Men's shoes{% elif current_section == "women" %}Women's shoes{% elif active_category %}{{ active_category.name }}{% else %}Shop All Shoes{% endif %} | Balhastore
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'store:product_list' %}">Shop</a></li>
+                {% if current_section == "men" %}
+                    <li class="breadcrumb-item"><a href="{% url 'store:men_section' %}">Men</a></li>
+                {% elif current_section == "women" %}
+                    <li class="breadcrumb-item"><a href="{% url 'store:women_section' %}">Women</a></li>
+                {% endif %}
+                {% if active_category %}
+                    <li class="breadcrumb-item active">{{ active_category.name }}</li>
+                {% endif %}
+            </ol>
+        </nav>
+        <h1 class="section-title mb-1">
+            {% if current_section == "men" %}Men's shoes
+            {% elif current_section == "women" %}Women's shoes
+            {% elif active_category %}{{ active_category.name }}
+            {% elif current_q %}Results for “{{ current_q }}”
+            {% else %}All shoes{% endif %}
+        </h1>
+        <p class="section-sub mb-0">
+            {% if active_category and active_category.description %}
+                {{ active_category.description }}
+            {% else %}
+                Filter by section, category, color, size and price to find your perfect pair.
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Filters -->
+            <aside class="col-lg-3">
+                <button class="btn btn-outline-dark w-100 d-lg-none mb-3" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#filterPanel">
+                    <i class="bi bi-funnel"></i> Filters &amp; sorting
+                </button>
+                <div class="collapse d-lg-block" id="filterPanel">
+                    <form method="get" action="" class="filter-card">
+                        <div class="mb-3">
+                            <label class="filter-label" for="filter-q">Search</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input id="filter-q" type="search" name="q" class="form-control"
+                                       placeholder="Shoe name..." value="{{ current_q }}">
+                            </div>
+                        </div>
+
+                        <!-- Gender links keep the URL section in sync. -->
+                        <div class="mb-3">
+                            <span class="filter-label">Gender</span>
+                            <div class="filter-list">
+                                <a href="{% url 'store:product_list' %}" class="filter-option {% if not current_gender %}active{% endif %}">
+                                    <i class="bi bi-grid"></i><span>All shoes</span>
+                                </a>
+                                <a href="{% url 'store:men_section' %}" class="filter-option {% if current_section == 'men' %}active{% endif %}">
+                                    <i class="bi bi-person"></i><span>Men</span>
+                                </a>
+                                <a href="{% url 'store:women_section' %}" class="filter-option {% if current_section == 'women' %}active{% endif %}">
+                                    <i class="bi bi-person-dress"></i><span>Women</span>
+                                </a>
+                                <a href="{% url 'store:product_list' %}?gender=unisex" class="filter-option {% if current_gender == 'unisex' %}active{% endif %}">
+                                    <i class="bi bi-people"></i><span>Unisex</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <span class="filter-label">Category</span>
+                            <div class="filter-list">
+                                <label class="filter-option">
+                                    <input type="radio" name="category" value=""
+                                           {% if not current_category_slug %}checked{% endif %}>
+                                    <span>All categories</span>
+                                </label>
+                                {% for cat in section_categories %}
+                                    <label class="filter-option">
+                                        <input type="radio" name="category" value="{{ cat.slug }}"
+                                               {% if current_category_slug == cat.slug %}checked{% endif %}>
+                                        <span>{{ cat.name }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <span class="filter-label">Color</span>
+                            <div class="filter-list">
+                                <label class="filter-option">
+                                    <input type="radio" name="color" value="" {% if not current_color %}checked{% endif %}>
+                                    <span>Any color</span>
+                                </label>
+                                {% for color in all_colors %}
+                                    <label class="filter-option">
+                                        <input type="radio" name="color" value="{{ color }}"
+                                               {% if current_color == color %}checked{% endif %}>
+                                        <span class="color-dot" style="background:{{ color|swatch_color }}"></span>
+                                        <span>{{ color }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <span class="filter-label">Size</span>
+                            <div class="filter-list filter-list-wrap">
+                                <label class="filter-option">
+                                    <input type="radio" name="size" value="" {% if not current_size %}checked{% endif %}>
+                                    <span>Any size</span>
+                                </label>
+                                {% for size in all_sizes %}
+                                    <label class="filter-option">
+                                        <input type="radio" name="size" value="{{ size }}"
+                                               {% if current_size == size %}checked{% endif %}>
+                                        <span>{{ size }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <span class="filter-label">Price range ($)</span>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <input type="number" name="min_price" class="form-control" min="0" step="1"
+                                           placeholder="Min" value="{{ min_price }}">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" name="max_price" class="form-control" min="0" step="1"
+                                           placeholder="Max" value="{{ max_price }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="filter-label" for="filter-sort">Sort by</label>
+                            <select id="filter-sort" name="sort" class="form-select">
+                                <option value="newest" {% if current_sort == "newest" %}selected{% endif %}>Newest</option>
+                                <option value="price_asc" {% if current_sort == "price_asc" %}selected{% endif %}>Price: low to high</option>
+                                <option value="price_desc" {% if current_sort == "price_desc" %}selected{% endif %}>Price: high to low</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-forest w-100">Apply filters</button>
+                        <a href="?" class="btn btn-link w-100 mt-1">Clear all</a>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- Products -->
+            <div class="col-lg-9">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <p class="mb-0 text-muted">
+                        <strong>{{ page_obj.paginator.count }}</strong> product{{ page_obj.paginator.count|pluralize }}
+                        {% if active_category %} in {{ active_category.name }}{% endif %}
+                        {% if current_section %} for {{ current_section|title }}{% endif %}
+                    </p>
+                    {% if current_q or active_category or current_color or current_size or min_price or max_price %}
+                        <a href="?" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i> Clear filters
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="row g-4">
+                    {% for product in products %}
+                        {% include "store/partials/product_card.html" %}
+                    {% empty %}
+                        <div class="col-12">
+                            <div class="empty-state">
+                                <i class="bi bi-search"></i>
+                                <h5 class="mt-3">No products found</h5>
+                                <p>Try a different search term, gender or category.</p>
+                                <a href="{% url 'store:product_list' %}" class="btn btn-forest">Browse all shoes</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% if is_paginated %}
+                    <nav class="mt-5" aria-label="Product pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">&laquo;</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if num == page_obj.number %}
+                                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                                {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{% querystring page=num %}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{% querystring page=page_obj.next_page_number %}">&raquo;</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'accounts',
     'admin_panel',
+    'store',
 ]
 
 MIDDLEWARE = [
@@ -69,6 +71,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'store.context_processors.store_context',
             ],
         },
     },
@@ -142,11 +145,17 @@ MAILERS = {
 # Email
 DEFAULT_FROM_EMAIL = 'noreply@balhastore.local'
 
+# Stripe test keys are read from the environment — never stored in this file
+# or in the database. Card details go directly to Stripe.
+STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
+STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY', '')
+STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET', '')
+
 # Site URL used in verification emails (adjust for production)
 SITE_URL = 'http://127.0.0.1:8000'
 
-# Email verification link max age in seconds (default: 24 hours)
-EMAIL_VERIFICATION_MAX_AGE = 86400
+# Email verification disabled for normal users.
+# EMAIL_VERIFICATION_MAX_AGE = 86400
 
 
 # Django REST Framework

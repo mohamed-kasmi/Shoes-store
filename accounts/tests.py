@@ -20,14 +20,16 @@ class AuthFlowTests(APITestCase):
 
     def test_full_flow(self):
         self.assertEqual(self.register().status_code, 201)
-        self.assertEqual(len(mail.outbox), 1)
+        # Email verification disabled for normal users.
+        # self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 0)
 
-        # cannot log in before confirming
-        r = self.client.post(reverse("accounts:login"), {"email": "a@test.com", "password": PW})
-        self.assertEqual(r.status_code, 401)
-
-        link = re.search(r"https?://\S+", mail.outbox[0].body).group(0)
-        self.assertEqual(self.client.get(link).status_code, 200)
+        # Email verification disabled for normal users: login should work immediately.
+        # r = self.client.post(reverse("accounts:login"), {"email": "a@test.com", "password": PW})
+        # self.assertEqual(r.status_code, 401)
+        #
+        # link = re.search(r"https?://\S+", mail.outbox[0].body).group(0)
+        # self.assertEqual(self.client.get(link).status_code, 200)
 
         r = self.client.post(reverse("accounts:login"), {"email": "a@test.com", "password": PW})
         self.assertEqual(r.status_code, 200)

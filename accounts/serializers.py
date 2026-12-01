@@ -49,10 +49,11 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
         data = super().validate(attrs)
-        if not self.user.is_email_verified:
-            raise AuthenticationFailed(
-                "Please confirm your email before logging in.", code="email_not_verified"
-            )
+        # Email verification disabled for normal users.
+        # if not self.user.is_email_verified:
+        #     raise AuthenticationFailed(
+        #         "Please confirm your email before logging in.", code="email_not_verified"
+        #     )
         data["user"] = UserSerializer(self.user).data
         return data
 

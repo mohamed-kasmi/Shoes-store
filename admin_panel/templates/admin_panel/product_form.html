@@ -30,10 +30,15 @@
                 </div>
 
                 <div class="row g-3">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label fw-semibold">Category</label>
                         {{ form.category }}
                         {% if form.category.errors %}<div class="text-danger small">{{ form.category.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Gender</label>
+                        {{ form.gender }}
+                        {% if form.gender.errors %}<div class="text-danger small">{{ form.gender.errors }}</div>{% endif %}
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-semibold">Price ($)</label>
@@ -100,6 +105,9 @@
                                     {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
                                 </div>
                             {% endfor %}
+                            {% for field in img_form.hidden_fields %}
+                                {{ field }}
+                            {% endfor %}
                             {% if img_form.instance.pk %}
                                 <div class="form-check">
                                     {{ img_form.DELETE }}
@@ -117,6 +125,9 @@
     <!-- Form errors -->
     {% if form.non_field_errors %}
         <div class="alert alert-danger mt-3">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% if image_formset.non_form_errors %}
+        <div class="alert alert-danger mt-3">{{ image_formset.non_form_errors }}</div>
     {% endif %}
 
     <!-- Actions -->

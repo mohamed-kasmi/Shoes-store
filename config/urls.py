@@ -20,6 +20,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 from accounts import views as accounts_views
+from store import views as store_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -28,8 +29,11 @@ urlpatterns = [
     # Admin panel (HR back-office)
     path('panel/', include('admin_panel.urls')),
 
-    # HTML pages (server-rendered)
-    path('', accounts_views.home_page, name='home'),
+    # Storefront home (kept at the root and also exposed as store:home)
+    path('', store_views.HomeView.as_view(), name='home'),
+    path('', include('store.urls')),
+
+    # Authentication pages
     path('accounts/login/', accounts_views.login_page, name='login_page'),
     path('accounts/register/', accounts_views.register_page, name='register_page'),
     path('accounts/logout/', accounts_views.logout_page, name='logout_page'),

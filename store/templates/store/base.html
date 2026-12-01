@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Balhastore | Premium Footwear{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'store/css/store.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Top bar -->
+    <div class="topbar">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span class="small"><i class="bi bi-truck"></i> Free delivery on orders over $150</span>
+            <span class="small d-none d-md-inline"><i class="bi bi-telephone"></i> +1 555 123 4567</span>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg store-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+                <img src="{% static 'images/balhastore-icon-192px.png' %}" alt="Balhastore" class="brand-logo">
+                <span class="brand-text">Balhastore</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <!-- Search -->
+                <form class="d-flex search-form mx-lg-3 my-2 my-lg-0" role="search" action="{% url 'store:product_list' %}" method="get">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                        <input class="form-control border-start-0" type="search" name="q"
+                               placeholder="Search shoes..." value="{{ current_q|default:'' }}">
+                    </div>
+                </form>
+
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="{% url 'store:men_section' %}" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person"></i> Men
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'store:men_section' %}">All men's shoes</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            {% for cat in men_categories %}
+                                <li><a class="dropdown-item" href="{% url 'store:men_category' cat.slug %}">{{ cat.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="{% url 'store:women_section' %}" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-dress"></i> Women
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'store:women_section' %}">All women's shoes</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            {% for cat in women_categories %}
+                                <li><a class="dropdown-item" href="{% url 'store:women_category' cat.slug %}">{{ cat.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'store:product_list' %}"><i class="bi bi-shop"></i> All shoes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link cart-link" href="{% url 'store:cart_detail' %}">
+                            <i class="bi bi-bag"></i> Cart
+                            <span id="cart-count" class="cart-badge">{{ cart_item_count }}</span>
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i> {{ user.first_name|default:"Account" }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                {% if user.is_superuser %}
+                                    <li><a class="dropdown-item" href="{% url 'admin_panel:dashboard' %}">Admin Panel</a></li>
+                                {% else %}
+                                    {% for group in user.groups.all %}
+                                        {% if group.name == "HR" %}
+                                            <li><a class="dropdown-item" href="{% url 'admin_panel:dashboard' %}">Admin Panel</a></li>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endif %}
+                                <li><a class="dropdown-item" href="{% url 'logout_page' %}">Sign out</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'login_page' %}">Sign in</a></li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-amber btn-sm" href="{% url 'register_page' %}">Create account</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <!-- Footer -->
+    <footer class="store-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <h5 class="footer-brand">Balhastore</h5>
+                    <p class="footer-text">Premium footwear crafted for every step. Sneakers, loafers, boots and more.</p>
+                    <div class="footer-social">
+                        <a href="#"><i class="bi bi-instagram"></i></a>
+                        <a href="#"><i class="bi bi-facebook"></i></a>
+                        <a href="#"><i class="bi bi-twitter-x"></i></a>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6 class="footer-heading">Shop</h6>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'store:men_section' %}">Men</a></li>
+                        <li><a href="{% url 'store:women_section' %}">Women</a></li>
+                        <li><a href="{% url 'store:product_list' %}">All shoes</a></li>
+                        {% for cat in nav_categories|slice:":3" %}
+                            <li><a href="{% url 'store:category_detail' cat.pk %}">{{ cat.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6 class="footer-heading">Help</h6>
+                    <ul class="footer-links">
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Shipping</a></li>
+                        <li><a href="#">Returns</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h6 class="footer-heading">Contact</h6>
+                    <ul class="footer-links">
+                        <li><i class="bi bi-geo-alt"></i> 123 Market Street, City</li>
+                        <li><i class="bi bi-telephone"></i> +1 555 123 4567</li>
+                        <li><i class="bi bi-envelope"></i> support@balhastore.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026 Balhastore. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'store/js/store.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

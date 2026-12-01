@@ -1,0 +1,115 @@
+{% extends "store/base.html" %}
+{% load static store_extras %}
+
+{% block title %}Order Confirmed | Balhastore{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="confirmation-hero">
+            <div class="confirmation-icon"><i class="bi bi-check-lg"></i></div>
+            <span class="badge-soft mb-3 d-inline-block">
+                {% if order.payment_status == "paid" %}Payment confirmed
+                {% elif order.payment_status == "failed" %}Payment failed
+                {% else %}Order placed{% endif %}
+            </span>
+            <h1 class="section-title mb-2">Thank you, {{ order.full_name|default:"friend" }}!</h1>
+            <p class="section-sub mb-0">
+                Your order has been placed successfully. We'll contact you shortly to confirm delivery.
+            </p>
+            <div class="order-number-pill">
+                Order number: <strong>{{ order.order_number }}</strong>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-2">
+            <div class="col-lg-8">
+                <div class="checkout-card mb-4">
+                    <h5 class="mb-3">Items ordered</h5>
+                    <div class="checkout-items">
+                        {% for item in order.items.all %}
+                            <div class="checkout-item">
+                                <div class="checkout-item-img">
+                                    {% if item.product %}
+                                        {% with first=item.product.images.all|first %}
+                                            {% if item.product.main_image %}
+                                                <img src="{{ item.product.main_image.url }}" alt="{{ item.product.name }}">
+                                            {% elif first %}
+                                                <img src="{{ first.image.url }}" alt="{{ item.product.name }}">
+                                            {% else %}
+                                                <div class="product-placeholder"><i class="bi bi-image"></i></div>
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% else %}
+                                        <div class="product-placeholder"><i class="bi bi-image"></i></div>
+                                    {% endif %}
+                                    <span class="checkout-qty">{{ item.quantity }}</span>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="checkout-item-name">{{ item.product.name|default:"Product removed" }}</div>
+                                    <div class="cart-meta">
+                                        {% if item.color %}{{ item.color }}{% endif %}
+                                        {% if item.size %}{% if item.color %} · {% endif %}Size {{ item.size }}{% endif %}
+                                    </div>
+                                    <div class="cart-unit">${{ item.price|floatformat:2 }} each</div>
+                                </div>
+                                <strong>${{ item.subtotal|floatformat:2 }}</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="summary-row mt-3"><span>Subtotal</span><span>${{ order.subtotal|floatformat:2 }}</span></div>
+                    <div class="summary-row">
+                        <span>Delivery ({{ order.get_delivery_method_display }})</span>
+                        <span>{% if order.delivery_fee %} ${{ order.delivery_fee|floatformat:2 }}{% else %}Free{% endif %}</span>
+                    </div>
+                    <div class="summary-row total"><span>Order total</span><span>${{ order.total|floatformat:2 }}</span></div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'store:product_list' %}" class="btn btn-forest">
+                        <i class="bi bi-bag"></i> Continue shopping
+                    </a>
+                    <a href="{% url 'home' %}" class="btn btn-outline-dark">Back to home</a>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <h5 class="mb-3">Delivery details</h5>
+                    <div class="detail-list">
+                        <div><span>Name</span><strong>{{ order.full_name }}</strong></div>
+                        <div><span>Phone</span><strong>{{ order.phone }}</strong></div>
+                        <div><span>Email</span><strong>{{ order.email }}</strong></div>
+                        <div><span>Address</span><strong>{{ order.address }}</strong></div>
+                        <div><span>City</span><strong>{{ order.city }}, {{ order.country }}</strong></div>
+                        <div><span>Postal code</span><strong>{{ order.postal_code }}</strong></div>
+                        <div><span>Delivery</span><strong>{{ order.get_delivery_method_display }}</strong></div>
+                        <div><span>Payment method</span><strong>{{ order.get_payment_method_display }}</strong></div>
+                        <div>
+                            <span>Payment status</span>
+                            <strong>
+                                <span class="payment-status payment-status-{{ order.payment_status }}">
+                                    {{ order.get_payment_status_display }}
+                                </span>
+                            </strong>
+                        </div>
+                        {% if order.paid_at %}<div><span>Paid at</span><strong>{{ order.paid_at|date:"M d, Y H:i" }}</strong></div>{% endif %}
+                        {% if order.notes %}<div><span>Notes</span><strong>{{ order.notes }}</strong></div>{% endif %}
+                    </div>
+                    <div class="alert alert-success small mt-3 mb-0">
+                        <i class="bi bi-info-circle"></i>
+                        {% if order.payment_status == "paid" %}
+                            Your card payment was confirmed by Stripe. Estimated delivery in 3–5 business days.
+                        {% elif order.payment_method == "cod" %}
+                            Please have cash ready when your order arrives. Estimated delivery in 3–5 business days.
+                        {% else %}
+                            Payment was not completed. You can retry from your cart.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

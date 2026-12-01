@@ -12,13 +12,14 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-from .emails import send_verification_email
+# from .emails import send_verification_email
 from .permissions import IsAdmin
 from .serializers import (
     ChangeRoleSerializer, EmailTokenObtainPairSerializer, LogoutSerializer,
-    RegisterSerializer, ResendVerificationSerializer, UserSerializer,
+    RegisterSerializer,  # ResendVerificationSerializer,
+    UserSerializer,
 )
-from .tokens import read_email_token
+# from .tokens import read_email_token
 
 User = get_user_model()
 log = logging.getLogger(__name__)
@@ -37,49 +38,53 @@ class RegisterView(ThrottledMixin, generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        try:
-            send_verification_email(user)
-        except Exception:
-            log.exception("Could not send verification email to %s", user.email)
+        # Email verification disabled for normal users.
+        # try:
+        #     send_verification_email(user)
+        # except Exception:
+        #     log.exception("Could not send verification email to %s", user.email)
+        user.is_email_verified = True
+        user.save(update_fields=["is_email_verified"])
         return Response(
-            {"detail": "Account created. Check your email to confirm your address."},
+            {"detail": "Account created. You can now log in."},
             status=status.HTTP_201_CREATED,
         )
 
 
-class VerifyEmailView(APIView):
-    permission_classes = [AllowAny]
-
-    def get(self, request):
-        token = request.query_params.get("token", "")
-        try:
-            data = read_email_token(token)
-        except signing.SignatureExpired:
-            return Response({"detail": "Link expired. Request a new one."}, status=400)
-        except signing.BadSignature:
-            return Response({"detail": "Invalid link."}, status=400)
-
-        user = get_object_or_404(User, pk=data["uid"], email=data["email"])
-        if not user.is_email_verified:
-            user.is_email_verified = True
-            user.save(update_fields=["is_email_verified"])
-        return Response({"detail": "Email confirmed. You can now log in."})
-
-
-class ResendVerificationView(ThrottledMixin, APIView):
-    permission_classes = [AllowAny]
-
-    def post(self, request):
-        s = ResendVerificationSerializer(data=request.data)
-        s.is_valid(raise_exception=True)
-        user = User.objects.filter(email__iexact=s.validated_data["email"]).first()
-        if user and not user.is_email_verified:
-            try:
-                send_verification_email(user)
-            except Exception:
-                log.exception("Resend failed for %s", user.email)
-        # Same answer either way -> no account enumeration.
-        return Response({"detail": "If the account exists and is unverified, an email was sent."})
+# Email verification disabled for normal users.
+# class VerifyEmailView(APIView):
+#     permission_classes = [AllowAny]
+#
+#     def get(self, request):
+#         token = request.query_params.get("token", "")
+#         try:
+#             data = read_email_token(token)
+#         except signing.SignatureExpired:
+#             return Response({"detail": "Link expired. Request a new one."}, status=400)
+#         except signing.BadSignature:
+#             return Response({"detail": "Invalid link."}, status=400)
+#
+#         user = get_object_or_404(User, pk=data["uid"], email=data["email"])
+#         if not user.is_email_verified:
+#             user.is_email_verified = True
+#             user.save(update_fields=["is_email_verified"])
+#         return Response({"detail": "Email confirmed. You can now log in."})
+#
+#
+# class ResendVerificationView(ThrottledMixin, APIView):
+#     permission_classes = [AllowAny]
+#
+#     def post(self, request):
+#         s = ResendVerificationSerializer(data=request.data)
+#         s.is_valid(raise_exception=True)
+#         user = User.objects.filter(email__iexact=s.validated_data["email"]).first()
+#         if user and not user.is_email_verified:
+#             try:
+#                 send_verification_email(user)
+#             except Exception:
+#                 log.exception("Resend failed for %s", user.email)
+#         # Same answer either way -> no account enumeration.
+#         return Response({"detail": "If the account exists and is unverified, an email was sent."})
 
 
 class LoginView(ThrottledMixin, TokenObtainPairView):
@@ -154,13 +159,14 @@ def login_page(request):
 
         user = authenticate(request, username=email, password=password)
         if user is not None:
-            if not user.is_email_verified:
-                messages.error(
-                    request,
-                    "Please confirm your email address before logging in. "
-                    "Check your inbox (or resend the verification email).",
-                )
-                return render(request, "accounts/login.html")
+            # Email verification disabled for normal users.
+            # if not user.is_email_verified:
+            #     messages.error(
+            #         request,
+            #         "Please confirm your email address before logging in. "
+            #         "Check your inbox (or resend the verification email).",
+            #     )
+            #     return render(request, "accounts/login.html")
             auth_login(request, user)
             # HR users / superusers go straight to the admin panel
             if user.is_superuser or user.groups.filter(name="HR").exists():
@@ -209,15 +215,17 @@ def register_page(request):
             first_name=first_name,
             last_name=last_name,
             role=User.Role.CUSTOMER,
+            is_email_verified=True,  # Email verification disabled for normal users.
         )
-        try:
-            send_verification_email(user)
-        except Exception:
-            log.exception("Could not send verification email to %s", user.email)
+        # Email verification disabled for normal users.
+        # try:
+        #     send_verification_email(user)
+        # except Exception:
+        #     log.exception("Could not send verification email to %s", user.email)
 
         messages.success(
             request,
-            "Account created successfully! Please check your email to confirm your address before logging in."
+            "Account created successfully! You can now sign in."
         )
         return redirect("login_page")
 

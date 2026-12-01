@@ -1,0 +1,190 @@
+{% extends "store/base.html" %}
+{% load static store_extras %}
+
+{% block title %}Checkout | Balhastore{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-3">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'store:cart_detail' %}">Cart</a></li>
+                <li class="breadcrumb-item active">Checkout</li>
+            </ol>
+        </nav>
+
+        <div class="mb-4">
+            <h1 class="section-title mb-1">Checkout</h1>
+            <p class="section-sub mb-0">Enter your delivery details to place your order.</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="checkout-card mb-4">
+                        <h5 class="mb-3"><i class="bi bi-person"></i> Contact information</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.full_name.id_for_label }}">Full name *</label>
+                                {{ form.full_name }}
+                                {% if form.full_name.errors %}<div class="invalid-feedback d-block">{{ form.full_name.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.phone.id_for_label }}">Phone number *</label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}<div class="invalid-feedback d-block">{{ form.phone.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.email.id_for_label }}">Email address *</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}<div class="invalid-feedback d-block">{{ form.email.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checkout-card mb-4">
+                        <h5 class="mb-3"><i class="bi bi-geo-alt"></i> Delivery address</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.country.id_for_label }}">Country *</label>
+                                {{ form.country }}
+                                {% if form.country.errors %}<div class="invalid-feedback d-block">{{ form.country.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.city.id_for_label }}">City / Governorate *</label>
+                                {{ form.city }}
+                                {% if form.city.errors %}<div class="invalid-feedback d-block">{{ form.city.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.address.id_for_label }}">Address *</label>
+                                {{ form.address }}
+                                {% if form.address.errors %}<div class="invalid-feedback d-block">{{ form.address.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.postal_code.id_for_label }}">Postal code *</label>
+                                {{ form.postal_code }}
+                                {% if form.postal_code.errors %}<div class="invalid-feedback d-block">{{ form.postal_code.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.notes.id_for_label }}">Delivery notes</label>
+                                {{ form.notes }}
+                                {% if form.notes.errors %}<div class="invalid-feedback d-block">{{ form.notes.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checkout-card mb-4">
+                        <h5 class="mb-3"><i class="bi bi-truck"></i> Delivery method</h5>
+                        <div class="d-flex flex-column gap-2">
+                            <label class="delivery-option">
+                                <input class="form-check-input mt-0" type="radio" name="delivery_method" value="standard"
+                                       data-fee="5.00"
+                                       {% if form.delivery_method.value|default:"standard" == "standard" %}checked{% endif %}>
+                                <span class="flex-grow-1">
+                                    <strong>Standard delivery</strong>
+                                    <small class="text-muted d-block">3–5 business days</small>
+                                </span>
+                                <strong>{% if subtotal >= 150 %}Free{% else %}$5.00{% endif %}</strong>
+                            </label>
+                            <label class="delivery-option">
+                                <input class="form-check-input mt-0" type="radio" name="delivery_method" value="express"
+                                       data-fee="12.00"
+                                       {% if form.delivery_method.value == "express" %}checked{% endif %}>
+                                <span class="flex-grow-1">
+                                    <strong>Express delivery</strong>
+                                    <small class="text-muted d-block">1–2 business days</small>
+                                </span>
+                                <strong>{% if subtotal >= 150 %}Free{% else %}$12.00{% endif %}</strong>
+                            </label>
+                        </div>
+                        <p class="text-muted small mt-2 mb-0"><i class="bi bi-truck"></i> Free delivery on orders over $150.</p>
+                        {% if form.delivery_method.errors %}<div class="invalid-feedback d-block">{{ form.delivery_method.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="checkout-card">
+                        <h5 class="mb-3"><i class="bi bi-credit-card"></i> Payment method</h5>
+                        <div class="d-flex flex-column gap-2 payment-options">
+                            {% for choice in form.payment_method %}
+                                <label class="delivery-option">
+                                    {{ choice.tag }}
+                                    <span class="flex-grow-1">
+                                        <strong>{{ choice.choice_label }}</strong>
+                                        {% if choice.data.value == "visa" %}
+                                            <small class="text-muted d-block">Pay securely with Visa or Mastercard via Stripe.</small>
+                                        {% else %}
+                                            <small class="text-muted d-block">Pay when your order arrives.</small>
+                                        {% endif %}
+                                    </span>
+                                    {% if choice.data.value == "visa" %}
+                                        <i class="bi bi-credit-card-2-front fs-4 text-primary"></i>
+                                    {% else %}
+                                        <i class="bi bi-cash-coin fs-4"></i>
+                                    {% endif %}
+                                </label>
+                            {% endfor %}
+                        </div>
+                        <p class="text-muted small mt-2 mb-0">
+                            <i class="bi bi-shield-lock"></i> Card details go directly to Stripe. We never store or see your card number, CVC or expiry date.
+                        </p>
+                        {% if form.payment_method.errors %}<div class="invalid-feedback d-block">{{ form.payment_method.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Order summary -->
+                <div class="col-lg-5">
+                    <div class="summary-card" data-subtotal="{{ subtotal }}">
+                        <h5 class="mb-3">Your order</h5>
+
+                        <div class="checkout-items">
+                            {% for line in lines %}
+                                <div class="checkout-item">
+                                    <div class="checkout-item-img">
+                                        {% with first=line.product.images.all|first %}
+                                            {% if line.product.main_image %}
+                                                <img src="{{ line.product.main_image.url }}" alt="{{ line.product.name }}">
+                                            {% elif first %}
+                                                <img src="{{ first.image.url }}" alt="{{ line.product.name }}">
+                                            {% else %}
+                                                <div class="product-placeholder"><i class="bi bi-image"></i></div>
+                                            {% endif %}
+                                        {% endwith %}
+                                        <span class="checkout-qty">{{ line.quantity }}</span>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="checkout-item-name">{{ line.product.name }}</div>
+                                        <div class="cart-meta">
+                                            {% if line.color %}{{ line.color }}{% endif %}
+                                            {% if line.size %}{% if line.color %} · {% endif %}Size {{ line.size }}{% endif %}
+                                        </div>
+                                    </div>
+                                    <strong>${{ line.subtotal|floatformat:2 }}</strong>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="summary-row mt-3"><span>Subtotal</span><span>${{ subtotal|floatformat:2 }}</span></div>
+                        <div class="summary-row">
+                            <span>Delivery</span>
+                            <span id="summaryDelivery">{% if delivery_fee %} ${{ delivery_fee|floatformat:2 }}{% else %}Free{% endif %}</span>
+                        </div>
+                        <div class="summary-row total"><span>Total</span><span id="summaryTotal">${{ total|floatformat:2 }}</span></div>
+
+                        <button type="submit" class="btn btn-forest btn-lg w-100 mt-3">
+                            <i class="bi bi-bag-check"></i> <span id="placeOrderLabel">Place order</span>
+                        </button>
+                        <p class="text-muted small text-center mt-3 mb-0">
+                            By placing your order you agree to our terms and conditions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

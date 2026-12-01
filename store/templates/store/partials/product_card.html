@@ -1,0 +1,36 @@
+{% load store_extras %}
+<div class="col-6 col-md-4 col-lg-3">
+    <div class="product-card">
+        <a href="{% url 'store:product_detail' product.pk %}" class="product-thumb-wrap d-block">
+            {% with first=product.images.all|first %}
+                {% if product.main_image %}
+                    <img src="{{ product.main_image.url }}" alt="{{ product.name }}" loading="lazy">
+                {% elif first %}
+                    <img src="{{ first.image.url }}" alt="{{ product.name }}" loading="lazy">
+                {% else %}
+                    <div class="product-placeholder"><i class="bi bi-image"></i></div>
+                {% endif %}
+            {% endwith %}
+            {% if not product.in_stock %}
+                <span class="product-badge out">Sold out</span>
+            {% elif product.stock_quantity <= 5 %}
+                <span class="product-badge">Low stock</span>
+            {% endif %}
+        </a>
+        <div class="product-body">
+            <div class="product-category">
+                {{ product.category.name|default:"Footwear" }}
+                <span class="gender-tag">{{ product.get_gender_display }}</span>
+            </div>
+            <a href="{% url 'store:product_detail' product.pk %}" class="product-name">{{ product.name }}</a>
+            <div class="d-flex align-items-center justify-content-between mt-auto pt-2">
+                <span class="product-price">${{ product.price|floatformat:2 }}</span>
+                <div class="color-dots">
+                    {% for color in product.color_list|slice:":4" %}
+                        <span class="color-dot" style="background:{{ color|swatch_color }}" title="{{ color }}"></span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

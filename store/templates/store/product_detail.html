@@ -1,0 +1,170 @@
+{% extends "store/base.html" %}
+{% load static store_extras %}
+
+{% block title %}{{ product.name }} | Balhastore{% endblock %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'store:product_list' %}">Shop</a></li>
+                {% if product.category %}
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'store:category_detail' product.category.pk %}">{{ product.category.name }}</a>
+                    </li>
+                {% endif %}
+                <li class="breadcrumb-item active">{{ product.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-5">
+            <!-- Gallery -->
+            <div class="col-lg-6">
+                {% with first=product.images.all|first %}
+                    <div class="detail-gallery-main">
+                        {% if product.main_image %}
+                            <img id="galleryMain" src="{{ product.main_image.url }}" alt="{{ product.name }}">
+                        {% elif first %}
+                            <img id="galleryMain" src="{{ first.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="product-placeholder"><i class="bi bi-image"></i></div>
+                        {% endif %}
+                    </div>
+
+                    <div class="gallery-thumbs">
+                        {% if product.main_image %}
+                            <button type="button" class="gallery-thumb active" data-src="{{ product.main_image.url }}">
+                                <img src="{{ product.main_image.url }}" alt="{{ product.name }}">
+                            </button>
+                        {% endif %}
+                        {% for img in product.images.all %}
+                            <button type="button" class="gallery-thumb {% if not product.main_image and forloop.first %}active{% endif %}"
+                                    data-src="{{ img.image.url }}">
+                                <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">
+                            </button>
+                        {% endfor %}
+                    </div>
+                {% endwith %}
+            </div>
+
+            <!-- Info -->
+            <div class="col-lg-6">
+                <div class="detail-info">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        {% if product.category %}
+                            {% if product.gender == "men" %}
+                                <a href="{% url 'store:men_category' product.category.slug %}" class="detail-category">{{ product.category.name }}</a>
+                            {% elif product.gender == "women" %}
+                                <a href="{% url 'store:women_category' product.category.slug %}" class="detail-category">{{ product.category.name }}</a>
+                            {% else %}
+                                <a href="{% url 'store:category_detail' product.category.pk %}" class="detail-category">{{ product.category.name }}</a>
+                            {% endif %}
+                        {% endif %}
+                        <span class="gender-tag">{{ product.get_gender_display }}</span>
+                        <span class="detail-rating">
+                            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
+                            <small>4.9</small>
+                        </span>
+                    </div>
+
+                    <h1 class="detail-title">{{ product.name }}</h1>
+                    <div class="detail-price mb-3">${{ product.price|floatformat:2 }}</div>
+
+                    <p class="text-muted">{{ product.description|default:"Premium craftsmanship, breathable materials and all-day comfort. A versatile pair that goes with everything." }}</p>
+
+                    <div class="mb-2">
+                        {% if product.in_stock %}
+                            <span class="stock-badge in"><i class="bi bi-check-circle"></i> In stock</span>
+                            {% if product.stock_quantity <= 5 %}
+                                <span class="stock-badge low">Only {{ product.stock_quantity }} left</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="stock-badge out"><i class="bi bi-x-circle"></i> Out of stock</span>
+                        {% endif %}
+                    </div>
+
+                    <form id="add-to-cart-form" method="post" action="{% url 'store:cart_add' product.pk %}">
+                        {% csrf_token %}
+
+                        {% if product.color_list %}
+                            <div class="option-block">
+                                <div class="option-label">Color <span class="selected-value" id="selectedColor"></span></div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for color in product.color_list %}
+                                        <label class="swatch {% if color|lower == 'white' or color|lower == 'cream' %}swatch-light{% endif %}"
+                                               style="background:{{ color|swatch_color }}" title="{{ color }}">
+                                            <input type="radio" name="color" value="{{ color }}" required>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if product.size_list %}
+                            <div class="option-block">
+                                <div class="option-label">Size <span class="selected-value" id="selectedSize"></span></div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for size in product.size_list %}
+                                        <label class="size-pill">
+                                            <input type="radio" name="size" value="{{ size }}" required>
+                                            <span>{{ size }}</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="option-block">
+                            <div class="option-label">Quantity</div>
+                            <div class="qty-stepper">
+                                <button type="button" data-qty-action="minus" aria-label="Decrease quantity">−</button>
+                                <input type="number" name="quantity" id="quantity" value="1" min="1"
+                                       max="{{ product.stock_quantity }}" aria-label="Quantity">
+                                <button type="button" data-qty-action="plus" aria-label="Increase quantity">+</button>
+                            </div>
+                        </div>
+
+                        <div id="cartErrors" class="alert alert-danger d-none mt-3"></div>
+
+                        <button type="submit" class="btn btn-forest btn-lg w-100 mt-3" {% if not product.in_stock %}disabled{% endif %}>
+                            <i class="bi bi-bag-plus"></i>
+                            {% if product.in_stock %}Add to cart{% else %}Out of stock{% endif %}
+                        </button>
+                    </form>
+
+                    <div class="detail-perks">
+                        <div><i class="bi bi-truck"></i> Free delivery over $150</div>
+                        <div><i class="bi bi-arrow-counterclockwise"></i> 30-day free returns</div>
+                        <div><i class="bi bi-credit-card"></i> Visa card or cash on delivery</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if related %}
+            <div class="mt-5 pt-4 border-top">
+                <div class="d-flex justify-content-between align-items-end mb-4">
+                    <div>
+                        <h2 class="section-title mb-1">You may also like</h2>
+                        <p class="section-sub mb-0">More picks from {{ product.category.name }}.</p>
+                    </div>
+                    {% if product.gender == "men" %}
+                        <a href="{% url 'store:men_category' product.category.slug %}" class="btn btn-outline-dark">View all</a>
+                    {% elif product.gender == "women" %}
+                        <a href="{% url 'store:women_category' product.category.slug %}" class="btn btn-outline-dark">View all</a>
+                    {% else %}
+                        <a href="{% url 'store:category_detail' product.category.pk %}" class="btn btn-outline-dark">View all</a>
+                    {% endif %}
+                </div>
+                <div class="row g-4">
+                    {% for product in related %}
+                        {% include "store/partials/product_card.html" %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
